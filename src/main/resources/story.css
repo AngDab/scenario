@@ -1,0 +1,12 @@
+.root { -fx-font-family:"Segoe UI"; -fx-font-size:16px; -fx-background:#f2f6f7; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color:#f2f6f7; }
+.label { -fx-text-fill:#243951; }
+.title { -fx-font-size:27px; -fx-font-weight:bold; }
+.button { -fx-background-color:#126659; -fx-text-fill:white; -fx-background-radius:9; -fx-padding:12 18; -fx-cursor:hand; }
+.button:hover { -fx-background-color:#09483f; }
+.secondary { -fx-background-color:#dbe5ed; -fx-text-fill:#183b59; }
+.secondary:hover { -fx-background-color:#ccdce8; }
+.list-cell { -fx-padding:13; }
+.list-cell:filled:selected { -fx-background-color:#214769; -fx-text-fill:white; }
+.warning { -fx-text-fill:#912d16; }
+.finish { -fx-text-fill:#126659; -fx-font-weight:bold; }

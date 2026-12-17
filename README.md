@@ -1,18 +1,60 @@
-## Getting Started
+# Менеджер интерактивных сценариев
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Два режима используют одни файлы, проверку графа и переходы. Для Windows x64 подходят JDK 17 или 21. Для повторения сборки использован Microsoft OpenJDK 21.0.12. Целевой формат классов Java 17 (61). Библиотеки для Windows включены в проект.
 
-## Folder Structure
+## Запуск из PowerShell
 
-The workspace contains two folders by default, where:
+Распакуйте архив целиком. В папке с ScenarioManager.jar откройте терминал.
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+    java -version
+    chcp 65001
+    java -jar ScenarioManager.jar
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+Для окна запустите gui.bat или выполните команду
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+    java --module-path lib --add-modules javafx.controls -jar ScenarioManager.jar --gui
 
-## Dependency Management
+Для терминала есть run.bat. Выбирайте пункт числом, 0 в игре возвращает в меню, в меню завершает приложение. Последний пункт обновляет список. В окне доступны кнопки «Начать», «Обновить список», «В главное меню» и повтор после финала.
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## Сборка
+
+В JAVA_HOME укажите JDK 21. При первом запуске Wrapper загружает Gradle 8.10.2 и проверяет SHA-256 дистрибутива. В каталоге проекта выполните
+
+    .\gradlew.bat clean build
+    .\gradlew.bat test
+    .\gradlew.bat javadoc
+    .\gradlew.bat run
+
+Последняя команда ждёт ввод. Для завершения введите 0. Задача build обновляет корневой JAR, docs/javadoc/index.html и docs/tests/index.html. Отдельные задания test и javadoc пишут в build/reports/tests/test и build/docs/javadoc. Сборка подготовлена для Windows x64. На других системах потребуются платформенные библиотеки OpenJFX и изменение пути к javadoc.exe в build.gradle.
+
+* src/main/java/scenario — модель, анализатор, граф, каталог, игра и интерфейсы.
+* src/main/resources — log4j2.xml и story.css.
+* src/test/java/scenario — проверки JUnit Jupiter 5.11.3, Platform 1.11.3.
+* lib — Log4j API/Core 2.26.1, JavaFX Base, Graphics и Controls 21.0.9 для Windows x64.
+* testing — библиотеки JUnit, API Guardian 1.1.2 и OpenTest4J 1.3.0.
+* scenarios — изменяемые истории. logs/scenario.log — журнал, создаваемый при запуске.
+* diagrams — редактируемый источник схем (Python 3 с Pillow и Arial).
+
+## Новая история
+
+Сохраните файл с расширением .txt в UTF-8 внутри scenarios либо вложенной папки. Нажмите обновление. Пример
+
+    # Путь с одной развилкой
+    TITLE=Переправа
+    START=bank
+    SCENE=bank
+    TEXT=У берега ждёт лодка.
+    CHOICE=Сесть в лодку -> boat
+    CHOICE=Остаться -> land
+    END=boat
+    TEXT=Вы пересекли реку.
+    END=land
+    TEXT=Вы остались в деревне.
+
+Укажите по одному TITLE и START. Ключи сцен уникальны и чувствительны к регистру. Начало должно быть SCENE. Каждой сцене нужен непустой TEXT, повторы дают новые строки. Обычной сцене нужен CHOICE, в END он запрещён. Проверьте каждую цель. В каждом достижимом узле должен существовать путь к END. Игрок может продолжать цикл добровольно. Недостижимые фрагменты с корректными ссылками разрешены. Директивы разделены переводом строки, начальный BOM допустим.
+
+Размер файла до 1 МиБ. Обход пропускает символические ссылки. Используйте локальные папки с доступом на чтение и запись. Если папка отсутствует, приложение пытается её создать. Исправьте указанные ошибки, затем обновите список. Остальные файлы остаются доступны. Для журнала нужны права на logs. Уровни INFO, WARN и ERROR выводятся в stderr и файл, после 1 МБ сохраняется до трёх архивов. Для отдельного вывода в терминале можно добавить 2> events.txt к команде запуска.
+
+Партия хранится в памяти, инвентаря и сохранений нет. В общей сцене предыстория автоматически не учитывается. Для большого количества файлов обновление окна может занять время. Структура и ссылки проверяются программой, логика рассказа проверяется автором.
+
+Основа проекта — https://github.com/AngDab/scenario . Переработаны чтение, модель и консоль. Добавлены JavaFX, автоматические проверки и сборка. Документация библиотек и сведения о лицензиях доступны на https://logging.apache.org/log4j/2.x/ , https://openjfx.io/ , https://junit.org/ и https://gradle.org/ .

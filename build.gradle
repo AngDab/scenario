@@ -1,0 +1,59 @@
+import java.nio.charset.Charset
+
+plugins { id 'application' }
+java { sourceCompatibility = JavaVersion.VERSION_17 }
+application { mainClass = 'scenario.App' }
+dependencies {
+    implementation fileTree('lib') { include '*.jar' }
+    testImplementation fileTree('testing') { include '*.jar' }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+test { useJUnitPlatform() }
+run {
+    standardInput = System.in
+    systemProperty 'scenario.encoding', Charset.defaultCharset().name()
+}
+javadoc {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    // Относительные пути исключают искажение кириллицы в файле аргументов Windows.
+    actions.clear()
+    doLast {
+        mkdir 'build/docs/javadoc'
+        project.exec {
+            workingDir 'build/docs/javadoc'
+            executable = new File(System.getProperty('java.home'), 'bin/javadoc.exe')
+            args '-private', '-encoding', 'UTF-8', '-charset', 'UTF-8', '-docencoding', 'UTF-8',
+                 '-classpath', '../../../lib/*', '-sourcepath', '../../../src/main/java',
+                 'scenario'
+        }
+    }
+}
+jar {
+    manifest.attributes('Main-Class': application.mainClass.get(),
+        'Class-Path': configurations.runtimeClasspath.files.collect { "lib/$it.name" }.join(' '))
+}
+tasks.register('publishLocal') {
+    dependsOn test, jar, javadoc
+    doLast {
+        copy {
+            from tasks.jar.archiveFile
+            into projectDir
+        }
+        project.sync {
+            from 'build/docs/javadoc'
+            into 'docs/javadoc'
+        }
+        project.sync {
+            from 'build/reports/tests/test'
+            into 'docs/tests'
+        }
+    }
+}
+build.dependsOn publishLocal
+
+
